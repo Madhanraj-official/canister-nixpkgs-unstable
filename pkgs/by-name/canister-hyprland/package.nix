@@ -22,7 +22,7 @@ let
 
   # Installation paths
   sourceDir = "hypr";
-  targetDir = "share/hyprland";
+  targetDir = "share/hypr";
 
   # Package description
   description = "Canister Hyprland configuration and Lua modules";
