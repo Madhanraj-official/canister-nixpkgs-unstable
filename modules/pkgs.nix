@@ -14,17 +14,16 @@
 #       };
 #     };
 # }
+
+
 { inputs, ... }:
 
 {
   perSystem =
-    { config, system, ... }:
+    { system, ... }:
     {
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
-        overlays = [
-          (_final: _prev: config.packages)
-        ];
       };
     };
 }
