@@ -82,17 +82,21 @@ appimageTools.wrapType2 {
   targetPkgs = _: runtimeLibs;
   extraPkgs = _: runtimeLibs;
 
-  extraInstallCommands = ''
+extraInstallCommands = ''
     runHook preInstall
 
     wrapProgram "$out/bin/${pname}" \
       --set LD_PRELOAD "${lib.getLib libjack2}/lib/libjack.so.0"
 
+    install -d "$out/share/applications" "$out/share/pixmaps"
+
     for desktop in ${appimageContents}/*.desktop; do
       if [ -f "$desktop" ]; then
         install -Dm444 "$desktop" "$out/share/applications/${pname}.desktop"
         substituteInPlace "$out/share/applications/${pname}.desktop" \
-          --replace-warn 'Exec=AppRun' "Exec=${pname}"
+          --replace-warn 'Exec=AppRun' "Exec=${pname}" \
+          --replace-warn 'Exec=Android_Dex' "Exec=${pname}" \
+          --replace-warn 'Icon=Android_Dex' "Icon=${pname}"
       fi
     done
 
