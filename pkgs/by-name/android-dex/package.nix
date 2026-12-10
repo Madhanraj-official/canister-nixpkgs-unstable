@@ -2,6 +2,7 @@
   lib,
   fetchzip,
   appimageTools,
+  makeWrapper,
   libepoxy,
   libcdio-paranoia,
   libGL,
@@ -74,10 +75,18 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
+  nativeBuildInputs = [
+    makeWrapper
+  ];
+
+  targetPkgs = _: runtimeLibs;
   extraPkgs = _: runtimeLibs;
 
   extraInstallCommands = ''
     runHook preInstall
+
+    wrapProgram "$out/bin/${pname}" \
+      --set LD_PRELOAD "${lib.getLib libjack2}/lib/libjack.so.0"
 
     for desktop in ${appimageContents}/*.desktop; do
       if [ -f "$desktop" ]; then
