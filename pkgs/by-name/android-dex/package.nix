@@ -33,14 +33,13 @@ let
   zipSrc = fetchzip {
     url = "https://github.com/${owner}/${repo}/releases/download/${tag}/${zipName}";
     stripRoot = false;
-    # Replace with the `got: sha256-...` hash reported on first build
     hash = "sha256-h/UOT7GgHqA8epcgoVPHUgbN0wAwrRcwYKE9vPFUM5o=";
   };
 
   # Adjust path if the zip nests the AppImage inside a subdirectory
   src = "${zipSrc}/${appimageName}";
 
-  appimageContents = appimageTools.extractType2 {
+  appimageContents = appimageTools.extract {
     inherit pname version src;
   };
 
