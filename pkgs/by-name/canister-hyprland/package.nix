@@ -15,7 +15,7 @@ let
 
   src = fetchFromGitHub {
     inherit owner repo rev;
-    hash = "sha256-b0umk6b+yVJBjtU3POJM+f8fmOSMLP3F3fo9iTx0PJo=";
+    hash = "sha256-d5b7tblJxRv8Qhn9PrFpPtOa1DxhdZgRth9KSTjfYek=";
   };
 in
 stdenvNoCC.mkDerivation {
