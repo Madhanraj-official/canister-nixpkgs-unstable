@@ -6,11 +6,9 @@
 }:
 
 let
-  # Package information
   pname = "canister-hyprland";
-  version = "1.0.0";
+  version = "2.0.0";
 
-  # GitHub source information
   owner = "Madhanraj-official";
   repo = "canister-hyprland";
   rev = "main";
@@ -19,74 +17,52 @@ let
     inherit owner repo rev;
     hash = "sha256-b0umk6b+yVJBjtU3POJM+f8fmOSMLP3F3fo9iTx0PJo=";
   };
-
-  # Installation paths
-  sourceDir = "hypr";
-  targetDir = "share/hyprland";
-
-  # Package description
-  description = "Canister Hyprland configuration and Lua modules";
-
-  longDescription = ''
-    Standalone Hyprland configuration containing Lua modules
-    and supporting configuration files.
-
-    Designed for declarative installation through Nix
-    and Home Manager.
-  '';
-
-  # Package homepage
-  homepage = "https://github.com/${owner}/${repo}";
-
-  # Package license
-  license = lib.licenses.mit;
-
-  # Supported platforms
-  platforms = [
-    "x86_64-linux"
-    "aarch64-linux"
-  ];
-
-  # Package maintainers
-  maintainers = [
-    {
-      name = "Madhanraj";
-      github = "Madhanraj-official";
-    }
-  ];
-
 in
 stdenvNoCC.mkDerivation {
-  inherit
-    pname
-    version
-    src
-    ;
+  inherit pname version src;
 
-  # Build configuration
   dontConfigure = true;
   dontBuild = true;
 
-  # Installation
   installPhase = ''
     runHook preInstall
 
-    mkdir -p "$out/${targetDir}"
-    cp -a ${sourceDir}/. "$out/${targetDir}/"
+    # Launcher binaries
+    mkdir -p $out/bin
+    cp -a bin/. $out/bin/
+
+    # Hyprland configuration
+    mkdir -p $out/share/hyprland
+    cp -a hyprland/. $out/share/hyprland/
+
+    # Wayland sessions
+    mkdir -p $out/share/wayland-sessions
+    cp -a sessions/. $out/share/wayland-sessions/
 
     runHook postInstall
   '';
 
-  # Package metadata
   meta = {
-    inherit
-      description
-      longDescription
-      homepage
-      license
-      platforms
-      maintainers
-      ;
+    description = "Canister Hyprland configuration and Lua modules";
+
+    longDescription = ''
+      Standalone Hyprland configuration with Lua modules,
+      launcher binaries and Wayland session definitions.
+      Designed for declarative installation through Nix
+      and Home Manager.
+    '';
+
+    homepage = "https://github.com/${owner}/${repo}";
+    license = lib.licenses.mit;
+
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
+
+    maintainers = [{
+      name = "Madhanraj";
+      github = "Madhanraj-official";
+    }];
   };
 }
-
