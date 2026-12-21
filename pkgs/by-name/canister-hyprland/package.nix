@@ -15,7 +15,7 @@ let
   src = fetchFromGitHub {
     inherit owner repo;
     rev = "v${version}";
-    hash = lib.fakeHash;
+    hash = "sha256-vjZp1Q1wJX2GIBpWuRx7Smk1LgMFHTYhxR8/MuRKNDE=";
   };
 
   native-sessions = [
