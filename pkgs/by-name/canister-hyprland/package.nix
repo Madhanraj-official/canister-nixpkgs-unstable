@@ -2,7 +2,11 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
+  desktop-file-utils,
+  makeWrapper,
   withUWSM ? true,
+  uwsm ? null,
+  hyprland ? null,
 }:
 
 let
@@ -32,26 +36,50 @@ let
     "canister-noctalia-uwsm"
   ];
 
+  runtimeInputs =
+    lib.optional (hyprland != null) hyprland
+    ++ lib.optionals (withUWSM && uwsm != null) [ uwsm ];
 in
 stdenvNoCC.mkDerivation {
   inherit pname version src;
 
+  strictDeps = true;
   dontConfigure = true;
   dontBuild = true;
+
+  nativeBuildInputs = [
+    desktop-file-utils
+    makeWrapper
+  ];
 
   passthru.providedSessions = native-sessions ++ uwsm-sessions;
 
   installPhase = ''
     runHook preInstall
 
-    install -d $out/bin
-    cp -a bin/. $out/bin/
+    install -d "$out/bin" "$out/share/hyprland" "$out/share/wayland-sessions"
 
-    install -d $out/share/hyprland
-    cp -a hyprland/. $out/share/hyprland/
+    cp -a bin/. "$out/bin/"
+    cp -a hyprland/. "$out/share/hyprland/"
+    cp -a sessions/. "$out/share/wayland-sessions/"
 
-    install -d $out/share/wayland-sessions
-    cp -a sessions/. $out/share/wayland-sessions/
+    ${lib.optionalString (!withUWSM) ''
+      rm -f "$out/share/wayland-sessions/"*-uwsm.desktop
+    ''}
+
+    substituteInPlace "$out/share/wayland-sessions/"*.desktop \
+      --replace-warn "/usr/share/hyprland" "$out/share/hyprland"
+
+    for desktop in "$out/share/wayland-sessions/"*.desktop; do
+      desktop-file-validate "$desktop"
+    done
+
+    if [ -x "$out/bin/canister-hyprland" ]; then
+      wrapProgram "$out/bin/canister-hyprland" \
+        ${lib.optionalString (runtimeInputs != []) ''--prefix PATH : "${lib.makeBinPath runtimeInputs}"''} \
+        --set-default XDG_CURRENT_DESKTOP Hyprland \
+        --set-default XDG_SESSION_DESKTOP Hyprland
+    fi
 
     runHook postInstall
   '';
@@ -76,9 +104,11 @@ stdenvNoCC.mkDerivation {
 
     mainProgram = "canister-hyprland";
 
-    maintainers = [{
-      name = "Madhanraj";
-      github = "Madhanraj-official";
-    }];
+    maintainers = [
+      {
+        name = "Madhanraj";
+        github = "Madhanraj-official";
+      }
+    ];
   };
 }
