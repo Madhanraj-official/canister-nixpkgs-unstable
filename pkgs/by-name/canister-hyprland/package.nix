@@ -11,10 +11,10 @@ let
 
   owner = "Madhanraj-official";
   repo = "canister-hyprland";
-  rev = "main";
 
   src = fetchFromGitHub {
-    inherit owner repo rev;
+    inherit owner repo;
+    rev = "main";
     hash = "sha256-d5b7tblJxRv8Qhn9PrFpPtOa1DxhdZgRth9KSTjfYek=";
   };
 in
@@ -27,16 +27,16 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    # Launcher binaries
-    mkdir -p $out/bin
+    # Install launcher binaries
+    install -d $out/bin
     cp -a bin/. $out/bin/
 
-    # Hyprland configuration
-    mkdir -p $out/share/hyprland
+    # Install Hyprland configuration
+    install -d $out/share/hyprland
     cp -a hyprland/. $out/share/hyprland/
 
-    # Wayland sessions
-    mkdir -p $out/share/wayland-sessions
+    # Install Wayland session definitions
+    install -d $out/share/wayland-sessions
     cp -a sessions/. $out/share/wayland-sessions/
 
     runHook postInstall
@@ -60,9 +60,12 @@ stdenvNoCC.mkDerivation {
       "aarch64-linux"
     ];
 
+    mainProgram = "canister-hyprland";
+
     maintainers = [{
       name = "Madhanraj";
       github = "Madhanraj-official";
     }];
   };
 }
+
