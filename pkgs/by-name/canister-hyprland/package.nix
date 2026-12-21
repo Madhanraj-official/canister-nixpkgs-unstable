@@ -3,6 +3,7 @@
   lib,
   stdenvNoCC,
   fetchFromGitHub,
+  withUWSM ? true,
 }:
 
 let
@@ -17,12 +18,29 @@ let
     rev = "main";
     hash = "sha256-d5b7tblJxRv8Qhn9PrFpPtOa1DxhdZgRth9KSTjfYek=";
   };
+  
+  native-sessions =[
+       "canister-caelestia"
+       "canister-dms"
+       "canister-minimal"
+       "canister-noctalia"
+];
+  uwsm-sessions = lib.optionals withUWSM[
+      "canister-caelestia-uwsm"
+      "canister-dms-uwsm"
+      "canister-minimal-uwsm"
+      "canister-noctalia-uwsm"
+   ];
 in
 stdenvNoCC.mkDerivation {
   inherit pname version src;
 
   dontConfigure = true;
   dontBuild = true;
+
+  passthru = {
+    providedSessions = native-sessions ++ uwsm-sessions;
+  };
 
   installPhase = ''
     runHook preInstall
